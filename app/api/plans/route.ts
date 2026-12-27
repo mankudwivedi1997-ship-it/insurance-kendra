@@ -29,10 +29,10 @@ export async function GET(request: NextRequest) {
     if (q) {
       andFilters.push({
         OR: [
-          { name: { contains: q, mode: "insensitive" } },
-          { summary: { contains: q, mode: "insensitive" } },
-          { category: { name: { contains: q, mode: "insensitive" } } },
-          { company: { name: { contains: q, mode: "insensitive" } } }
+          { name: { contains: q } },
+          { summary: { contains: q } },
+          { category: { name: { contains: q } } },
+          { company: { name: { contains: q } } }
         ]
       });
     }
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
       ...(category ? { category: { slug: category } } : {}),
       ...(company ? { company: { slug: company } } : {}),
       ...(insuranceType ? { insuranceType } : {}),
-      ...(waitingPeriod ? { waitingPeriod: { contains: waitingPeriod, mode: "insensitive" } } : {}),
+      ...(waitingPeriod ? { waitingPeriod: { contains: waitingPeriod } } : {}),
       ...(andFilters.length ? { AND: andFilters } : {})
     };
 

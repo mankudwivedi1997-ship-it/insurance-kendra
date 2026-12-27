@@ -1,6 +1,6 @@
 # Database Schema And Connection
 
-Insurance Kendra uses PostgreSQL with Prisma ORM.
+Insurance Kendra uses MySQL or MariaDB with Prisma ORM.
 
 ## Main Models
 
@@ -15,7 +15,7 @@ Insurance Kendra uses PostgreSQL with Prisma ORM.
 
 ## Local Setup
 
-1. Install PostgreSQL.
+1. Install MySQL or MariaDB.
 2. Create a database named `insurance_kendra`.
 3. Copy `.env.example` to `.env`.
 4. Set `DATABASE_URL`.

@@ -7,7 +7,6 @@ This file will contain production deployment steps for Vercel or a Node hosting 
 Copy `.env.example` to `.env` locally and configure:
 
 - `DATABASE_URL`
-- `DIRECT_URL`
 - `NEXTAUTH_SECRET`
 - `NEXTAUTH_URL`
 - `CLOUDINARY_CLOUD_NAME`
@@ -17,15 +16,15 @@ Copy `.env.example` to `.env` locally and configure:
 - `ADMIN_PASSWORD`
 - `ADMIN_API_KEY`
 
-## PostgreSQL Setup
+## MySQL Setup
 
-Create a PostgreSQL database named `insurance_kendra`, then set:
+Create a MySQL database and database user in Hostinger hPanel, then set:
 
 ```bash
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/insurance_kendra?schema=public"
+DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/DATABASE"
 ```
 
-For managed databases with pooling, use the pooled URL as `DATABASE_URL` and the non-pooled direct connection as `DIRECT_URL`.
+Use the host, database name and user provided by Hostinger. URL-encode special characters in the password. Run `npx prisma migrate deploy` against the new database before starting the app.
 
 ## Prisma Commands
 

@@ -23,10 +23,10 @@ export async function GET(request: NextRequest) {
     const where: Prisma.LeadWhereInput = q
       ? {
           OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { mobile: { contains: q, mode: "insensitive" } },
-            { email: { contains: q, mode: "insensitive" } },
-            { insuranceType: { contains: q, mode: "insensitive" } }
+            { name: { contains: q } },
+            { mobile: { contains: q } },
+            { email: { contains: q } },
+            { insuranceType: { contains: q } }
           ]
         }
       : {};

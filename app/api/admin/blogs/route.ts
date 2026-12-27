@@ -19,9 +19,9 @@ export async function GET(request: NextRequest) {
       ...(q
         ? {
             OR: [
-              { title: { contains: q, mode: "insensitive" } },
-              { excerpt: { contains: q, mode: "insensitive" } },
-              { category: { name: { contains: q, mode: "insensitive" } } }
+              { title: { contains: q } },
+              { excerpt: { contains: q } },
+              { category: { name: { contains: q } } }
             ]
           }
         : {})

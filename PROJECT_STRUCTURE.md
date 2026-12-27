@@ -57,4 +57,4 @@ See [docs/api-routes.md](./docs/api-routes.md) for the leads, blogs, plans, and 
 
 ## Database Reference
 
-See [docs/database.md](./docs/database.md) for PostgreSQL setup, schema ownership, Prisma commands, and the health check route.
+See [docs/database.md](./docs/database.md) for MySQL setup, schema ownership, Prisma commands, and the health check route.

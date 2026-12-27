@@ -8,7 +8,7 @@ Production-ready full-stack CMS website for insurance guidance, comparison assis
 - React
 - TypeScript
 - Tailwind CSS
-- PostgreSQL
+- MySQL / MariaDB
 - Prisma ORM
 - NextAuth
 - Cloudinary
