@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String?
+  role          Role      @default(EDITOR)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  blogs         BlogPost[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Page {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  subtitle    String?
+  content     Json?
+  status      PublishStatus @default(DRAFT)
+  seo         SeoMeta?
+  sections    PageSection[]
+  faqs        Faq[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model PageSection {
+  id        String   @id @default(cuid())
+  pageId    String
+  key       String
+  title     String?
+  subtitle  String?
+  body      String?
+  imageId   String?
+  data      Json?
+  order     Int      @default(0)
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  image     Media?   @relation(fields: [imageId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SeoMeta {
+  id              String   @id @default(cuid())
+  pageId          String?  @unique
+  blogPostId      String?  @unique
+  title           String
+  description     String
+  canonicalUrl    String?
+  ogTitle         String?
+  ogDescription   String?
+  ogImageId       String?
+  twitterTitle    String?
+  twitterDescription String?
+  schemaJson      Json?
+  page            Page?    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  blogPost        BlogPost? @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  ogImage         Media?   @relation(fields: [ogImageId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model InsuranceCategory {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  summary     String
+  description String?
+  icon        String?
+  status      PublishStatus @default(DRAFT)
+  companies   InsuranceCompany[]
+  plans       InsurancePlan[]
+  leads       Lead[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model InsuranceCompany {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  summary     String?
+  websiteUrl  String?
+  logoId      String?
+  status      PublishStatus @default(DRAFT)
+  categoryId  String?
+  category    InsuranceCategory? @relation(fields: [categoryId], references: [id])
+  logo        Media?        @relation(fields: [logoId], references: [id])
+  plans       InsurancePlan[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model InsurancePlan {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  summary     String
+  description String?
+  premiumNote String?
+  features    Json?
+  benefits    Json?
+  exclusions  Json?
+  insuranceType String?
+  sumInsured  Int?
+  minPremium  Int?
+  maxPremium  Int?
+  waitingPeriod String?
+  copay       String?
+  roomRent    String?
+  bonus       String?
+  networkHospitalNote String?
+  premiumBands Json?
+  recommended Boolean       @default(false)
+  status      PublishStatus @default(DRAFT)
+  categoryId  String
+  companyId   String?
+  category    InsuranceCategory @relation(fields: [categoryId], references: [id])
+  company     InsuranceCompany? @relation(fields: [companyId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([categoryId])
+  @@index([companyId])
+  @@index([insuranceType])
+  @@index([sumInsured])
+  @@index([recommended])
+}
+
+model BlogCategory {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model BlogPost {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  excerpt     String
+  content     Json
+  status      PublishStatus @default(DRAFT)
+  coverImageId String?
+  categoryId  String
+  authorId    String?
+  publishedAt DateTime?
+  category    BlogCategory  @relation(fields: [categoryId], references: [id])
+  author      User?         @relation(fields: [authorId], references: [id])
+  coverImage  Media?        @relation(fields: [coverImageId], references: [id])
+  seo         SeoMeta?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  pageId    String?
+  order     Int      @default(0)
+  page      Page?    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String        @id @default(cuid())
+  name        String
+  designation String?
+  message     String
+  rating      Int?
+  imageId     String?
+  status      PublishStatus @default(DRAFT)
+  image       Media?        @relation(fields: [imageId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  mobile      String
+  email       String?
+  city        String?
+  age         Int?
+  gender      String?
+  familyMembers Int?
+  sumInsured  Int?
+  existingDisease String?
+  budget      Int?
+  message     String?
+  insuranceType String?
+  selectedPlanId String?
+  categoryId  String?
+  source      String?
+  category    InsuranceCategory? @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([insuranceType])
+  @@index([city])
+  @@index([createdAt])
+}
+
+model Media {
+  id          String   @id @default(cuid())
+  publicId    String   @unique
+  url         String
+  secureUrl   String
+  altText     String?
+  fileName    String
+  mimeType    String
+  width       Int?
+  height      Int?
+  size        Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  pageSections PageSection[]
+  seoImages    SeoMeta[]
+  companyLogos InsuranceCompany[]
+  blogCovers   BlogPost[]
+  testimonials Testimonial[]
+}
+
+model WebsiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+dist
+.env
+.env*.local
+coverage
+*.log
+public/uploads/*
+!public/uploads/.gitkeep
