@@ -1,9 +1,4 @@
-import { ModulePage } from "@/components/admin/module-page";
-import { adminModules } from "@/content/admin";
+import { CategoryManager } from "@/components/admin/category-manager";
 import { adminMetadata } from "@/lib/seo/metadata";
-
-export const metadata = adminMetadata("Admin Blog Categories", "Manage blog categories in the CMS.");
-
-export default function AdminBlogCategoriesPage() {
-  return <ModulePage {...adminModules.blogCategories} />;
-}
+export const metadata = adminMetadata("Blog Categories", "Manage article categories.");
+export default function Page() { return <CategoryManager />; }

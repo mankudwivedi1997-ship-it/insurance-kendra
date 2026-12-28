@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { insuranceServices, navLinks } from "@/content/site";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { publicContactSettings } from "@/lib/cms/public-settings";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const contact = await publicContactSettings();
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.8fr_1fr] lg:px-8">
@@ -41,17 +43,18 @@ export function SiteFooter() {
         <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-blue-200">Contact</h2>
           <div className="grid gap-3 text-sm text-slate-300">
-            <span className="flex items-center gap-2">
+            {contact.phone && <a href={"tel:" + contact.phone.replace(/[^+\d]/g, "")} className="flex items-center gap-2">
               <Phone className="h-4 w-4" aria-hidden="true" />
-              +91 00000 00000
-            </span>
-            <span className="flex items-center gap-2">
+              {contact.phone}
+            </a>}
+            {contact.email && <a href={"mailto:" + contact.email} className="flex items-center gap-2">
               <Mail className="h-4 w-4" aria-hidden="true" />
-              hello@insurancekendra.in
-            </span>
+              {contact.email}
+            </a>}
+            {!contact.email && !contact.phone && <Link href="/contact" className="text-blue-200">Request a callback</Link>}
             <span className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4" aria-hidden="true" />
-              India
+              {contact.location}
             </span>
           </div>
         </div>

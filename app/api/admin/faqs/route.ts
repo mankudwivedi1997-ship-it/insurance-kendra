@@ -1,7 +1,4 @@
+import { records } from "@/lib/cms/records";
 export const runtime = "nodejs";
-
-import { placeholderGet } from "@/lib/api/placeholder";
-
-export function GET() {
-  return placeholderGet("admin-faqs");
-}
+export const GET = records.faqs.list;
+export const POST = records.faqs.create;

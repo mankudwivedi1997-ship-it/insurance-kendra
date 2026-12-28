@@ -8,18 +8,28 @@ import { ConversionBand } from "@/components/site/conversion-band";
 import { TrustStrip } from "@/components/site/trust-strip";
 import { ButtonLink } from "@/components/ui/button-link";
 import { publicPageMetadata } from "@/lib/seo/metadata";
+import { PublishedTestimonials } from "@/components/site/published-testimonials";
+import { publishedPage } from "@/lib/cms/pages";
+import { managedMetadata } from "@/lib/cms/pages";
+import { CmsSections, replacesTemplate } from "@/components/site/cms-sections";
 
-export const metadata = publicPageMetadata.home;
+export async function generateMetadata() { return managedMetadata("home", publicPageMetadata.home); }
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const managed = await publishedPage("home").catch(() => null);
+  const body = (managed?.content as { body?: string } | null)?.body;
   return (
     <>
       <PageHero
         icon={ShieldCheck}
         eyebrow="Insurance Kendra"
-        title="Protect What Matters Most With Insurance Kendra"
-        description="Compare insurance plans, understand benefits, explore coverage options and get expert assistance for your insurance decisions."
+        title={managed?.title || "Protect What Matters Most With Insurance Kendra"}
+        description={managed?.subtitle || "Compare insurance plans, understand benefits, explore coverage options and get expert assistance for your insurance decisions."}
       />
+      {body && <SectionShell title="Insurance Kendra"><article className="whitespace-pre-wrap leading-8">{body}</article></SectionShell>}
+      <CmsSections content={managed?.content} />
+      {!replacesTemplate(managed?.content) && <>
       <TrustStrip />
       <SectionShell
         eyebrow="Why customers trust us"
@@ -55,32 +65,12 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <SectionShell
-        tone="gray"
-        eyebrow="Customer confidence"
-        title="Built for people who want clarity before buying"
-        description="These sample testimonials show the kind of support Insurance Kendra is designed to provide."
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Amit Sharma", "Raipur", "Insurance Kendra helped me understand health coverage beyond just premium."],
-            ["Priya Nair", "Bhilai", "The term insurance guidance made cover amount and riders much easier to understand."],
-            ["Rohit Verma", "Durg", "The claim document checklist saved time and reduced confusion."]
-          ].map(([name, location, quote]) => (
-            <article key={name} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm leading-6 text-slate-700">"{quote}"</p>
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <p className="font-semibold text-slate-950">{name}</p>
-                <p className="text-sm text-slate-500">{location}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </SectionShell>
+      <PublishedTestimonials />
       <SectionShell tone="gray" title="Latest Insurance Guides" description="Read practical explainers before comparing plans.">
         <BlogGrid limit={3} />
       </SectionShell>
       <ConversionBand />
+      </>}
     </>
   );
 }

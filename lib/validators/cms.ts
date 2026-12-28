@@ -27,6 +27,12 @@ export const leadSchema = z.object({
   source: z.string().trim().optional()
 });
 
+export const leadManagementSchema = z.object({
+  status: z.enum(["NEW", "CONTACTED", "FOLLOW_UP", "CONVERTED", "CLOSED"]).optional(),
+  followUpAt: z.string().datetime().nullable().optional(),
+  staffNotes: z.string().trim().max(5000).nullable().optional()
+});
+
 export const blogPostSchema = z.object({
   title: z.string().trim().min(3),
   slug: z.string().trim().min(3),
@@ -52,6 +58,19 @@ export const blogPostSchema = z.object({
     .optional()
 });
 
+const premiumBandSchema = z.object({
+  ageBand: z.string().regex(/^\d+-\d+$/).optional(),
+  ageMin: z.number().int().min(0).max(120).optional(),
+  ageMax: z.number().int().min(0).max(120).optional(),
+  sumInsured: z.number().int().positive(),
+  premium: z.number().int().positive()
+}).superRefine((band, ctx) => {
+  const [min, max] = band.ageBand ? band.ageBand.split("-").map(Number) : [band.ageMin, band.ageMax];
+  if (min === undefined || max === undefined || min < 0 || max > 120 || min > max) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid age range." });
+  }
+});
+
 export const insurancePlanSchema = z.object({
   name: z.string().trim().min(3),
   slug: z.string().trim().min(3),
@@ -70,7 +89,7 @@ export const insurancePlanSchema = z.object({
   roomRent: z.string().trim().optional().nullable(),
   bonus: z.string().trim().optional().nullable(),
   networkHospitalNote: z.string().trim().optional().nullable(),
-  premiumBands: z.unknown().optional().nullable(),
+  premiumBands: z.array(premiumBandSchema).optional().nullable(),
   recommended: z.coerce.boolean().optional(),
   status: publishStatusSchema,
   categoryId: z.string().trim().min(1),

@@ -1,9 +1,4 @@
-import { ModulePage } from "@/components/admin/module-page";
-import { adminModules } from "@/content/admin";
+import { RecordManager } from "@/components/admin/record-manager";
 import { adminMetadata } from "@/lib/seo/metadata";
-
-export const metadata = adminMetadata("Admin FAQs", "Manage reusable and page-specific FAQs.");
-
-export default function AdminFaqsPage() {
-  return <ModulePage {...adminModules.faqs} />;
-}
+export const metadata = adminMetadata("faqs", "Manage faqs.");
+export default function Page() { return <RecordManager kind="faqs" />; }

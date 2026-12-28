@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Calculator, FileText, Filter, Loader2, ShieldCheck, Star } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
+import { matchingPremium } from "@/lib/cms/premium-bands";
 
 type ComparisonPlan = {
   id: string;
@@ -18,6 +19,7 @@ type ComparisonPlan = {
   bonus?: string | null;
   networkHospitalNote?: string | null;
   recommended?: boolean;
+  premiumBands?: unknown;
   benefits?: unknown;
   exclusions?: unknown;
   company?: { name: string; slug: string } | null;
@@ -36,63 +38,6 @@ type CustomerForm = {
   budget: string;
   insuranceType: string;
 };
-
-const samplePlans: ComparisonPlan[] = [
-  {
-    id: "sample-health-family",
-    name: "Family Health Secure",
-    summary: "Balanced health cover for families needing cashless hospitalization and practical room-rent terms.",
-    insuranceType: "Health",
-    sumInsured: 1000000,
-    minPremium: 14500,
-    maxPremium: 22000,
-    waitingPeriod: "2-4 years for listed diseases",
-    copay: "No copay for customers below 60",
-    roomRent: "Single private room",
-    bonus: "Up to 100% no-claim bonus",
-    networkHospitalNote: "Wide cashless hospital network subject to insurer list",
-    recommended: true,
-    benefits: ["Cashless hospitalization", "Pre and post hospitalization", "Day care procedures"],
-    exclusions: ["Waiting periods apply", "Non-medical expenses as per policy wording"],
-    company: { name: "Insurance Kendra Partner", slug: "insurance-kendra-partner" }
-  },
-  {
-    id: "sample-term-life",
-    name: "Pure Term Protection",
-    summary: "High life cover for salaried and self-employed customers who want family financial protection.",
-    insuranceType: "Term",
-    sumInsured: 10000000,
-    minPremium: 9500,
-    maxPremium: 18000,
-    waitingPeriod: "As per underwriting and policy terms",
-    copay: "Not applicable",
-    roomRent: "Not applicable",
-    bonus: "Rider options may be available",
-    networkHospitalNote: "Medical tests may be required",
-    recommended: false,
-    benefits: ["Large life cover", "Optional riders", "Long policy tenure"],
-    exclusions: ["Non-disclosure risk", "Standard suicide exclusion period"],
-    company: { name: "Insurance Kendra Partner", slug: "insurance-kendra-partner" }
-  },
-  {
-    id: "sample-motor",
-    name: "Comprehensive Motor Assist",
-    summary: "Own damage and third-party protection with useful add-on guidance for private cars.",
-    insuranceType: "Motor",
-    sumInsured: 700000,
-    minPremium: 8200,
-    maxPremium: 16000,
-    waitingPeriod: "Inspection may apply for break-in policies",
-    copay: "Deductibles as per policy",
-    roomRent: "Not applicable",
-    bonus: "NCB benefit subject to claim history",
-    networkHospitalNote: "Cashless garage network varies by insurer",
-    recommended: false,
-    benefits: ["Own damage cover", "Third-party liability", "Add-on guidance"],
-    exclusions: ["Driving without valid licence", "Wear and tear"],
-    company: { name: "Insurance Kendra Partner", slug: "insurance-kendra-partner" }
-  }
-];
 
 const initialForm: CustomerForm = {
   name: "",
@@ -120,13 +65,14 @@ function formatCurrency(value?: number | null) {
 }
 
 export function PolicyComparisonModule() {
-  const [plans, setPlans] = useState<ComparisonPlan[]>(samplePlans);
+  const [plans, setPlans] = useState<ComparisonPlan[]>([]);
   const [form, setForm] = useState<CustomerForm>(initialForm);
   const [company, setCompany] = useState("All");
   const [waitingPeriod, setWaitingPeriod] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -134,12 +80,14 @@ export function PolicyComparisonModule() {
     async function loadPlans() {
       try {
         const response = await fetch("/api/plans?limit=100");
-        if (!response.ok) return;
+        if (!response.ok) { if (isMounted) setLoadError(true); return; }
         const payload = await response.json();
         const items = payload?.data?.items;
-        if (isMounted && Array.isArray(items) && items.length > 0) {
+        if (isMounted && Array.isArray(items)) {
           setPlans(items);
         }
+      } catch {
+        if (isMounted) setLoadError(true);
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -157,11 +105,15 @@ export function PolicyComparisonModule() {
     return ["All", ...Array.from(new Set(names))];
   }, [plans]);
 
+  const pricedPlans = useMemo(() => plans.map(plan => ({
+    ...plan, minPremium: matchingPremium(plan.premiumBands, Number(form.age || NaN), Number(form.sumInsured || NaN)) ?? plan.minPremium
+  })), [plans, form.age, form.sumInsured]);
+
   const filteredPlans = useMemo(() => {
     const budget = Number(form.budget || 0);
     const sumInsured = Number(form.sumInsured || 0);
 
-    return plans.filter((plan) => {
+    return pricedPlans.filter((plan) => {
       const matchesType = !form.insuranceType || plan.insuranceType === form.insuranceType || !plan.insuranceType;
       const matchesCompany = company === "All" || plan.company?.name === company;
       const matchesSum = !sumInsured || !plan.sumInsured || plan.sumInsured >= sumInsured;
@@ -170,7 +122,7 @@ export function PolicyComparisonModule() {
 
       return matchesType && matchesCompany && matchesSum && matchesBudget && matchesWaiting;
     });
-  }, [company, form.budget, form.insuranceType, form.sumInsured, plans, waitingPeriod]);
+  }, [company, form.budget, form.insuranceType, form.sumInsured, pricedPlans, waitingPeriod]);
 
   const updateField = (field: keyof CustomerForm, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -338,6 +290,9 @@ export function PolicyComparisonModule() {
           </section>
 
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {!isLoading && filteredPlans.length === 0 && <p role="status" className="text-sm text-slate-600">
+              {loadError ? "Plans are temporarily unavailable. Please contact us for assistance." : "No published plans match these filters."}
+            </p>}
             {filteredPlans.map((plan) => (
               <article key={plan.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3">

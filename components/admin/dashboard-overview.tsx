@@ -2,9 +2,32 @@ import Link from "next/link";
 import { ArrowRight, Activity, Database, Globe2 } from "lucide-react";
 import { AdminTable } from "@/components/admin/admin-table";
 import { StatCard } from "@/components/admin/stat-card";
-import { adminQuickActions, cmsQueue, dashboardMetrics, recentLeads } from "@/content/admin";
+import { adminQuickActions } from "@/content/admin";
+import { BarChart3, FileText, Users, Clock } from "lucide-react";
+import { prisma } from "@/lib/db/prisma";
 
-export function DashboardOverview() {
+export async function DashboardOverview() {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  let data: { leads: number; today: number; pages: number; plans: number; recent: { name: string; mobile: string; insuranceType: string | null; createdAt: Date }[] } | null = null;
+  try {
+    const [leads, today, pages, plans, recent] = await prisma.$transaction([
+      prisma.lead.count(),
+      prisma.lead.count({ where: { createdAt: { gte: startOfToday } } }),
+      prisma.page.count(),
+      prisma.insurancePlan.count(),
+      prisma.lead.findMany({ take: 5, orderBy: { createdAt: "desc" }, select: { name: true, mobile: true, insuranceType: true, createdAt: true } })
+    ]);
+    data = { leads, today, pages, plans, recent };
+  } catch {
+    // The dashboard can still render when the database is unavailable.
+  }
+  const metrics = [
+    { label: "Total Leads", value: data?.leads, detail: "All inquiries", icon: Users },
+    { label: "Today's Leads", value: data?.today, detail: "Since server midnight", icon: Clock },
+    { label: "CMS Pages", value: data?.pages, detail: "Database records", icon: FileText },
+    { label: "Insurance Plans", value: data?.plans, detail: "Database records", icon: BarChart3 }
+  ];
   return (
     <div className="grid gap-4">
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -34,8 +57,8 @@ export function DashboardOverview() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {dashboardMetrics.map((metric) => (
-          <StatCard key={metric.label} {...metric} />
+        {metrics.map((metric) => (
+          <StatCard key={metric.label} {...metric} value={metric.value === undefined ? "Unavailable" : String(metric.value)} />
         ))}
       </section>
 
@@ -48,7 +71,9 @@ export function DashboardOverview() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <AdminTable columns={["Name", "Mobile", "Insurance Type", "Status", "Date"]} rows={recentLeads.map((lead) => [lead.name, lead.mobile, lead.type, lead.status, lead.date])} />
+          {!data ? <p className="text-sm text-slate-600">Dashboard data is unavailable. Check the database connection.</p> : data.recent.length === 0 ? <p className="text-sm text-slate-600">No leads yet.</p> : (
+            <AdminTable columns={["Name", "Mobile", "Insurance Type", "Date"]} rows={data.recent.map((lead) => [lead.name, lead.mobile, lead.insuranceType || "-", lead.createdAt.toLocaleDateString("en-IN")])} />
+          )}
         </div>
         <aside className="grid gap-4">
           <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
@@ -67,19 +92,6 @@ export function DashboardOverview() {
                   </Link>
                 );
               })}
-            </div>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">CMS Queue</h2>
-            <div className="mt-4 grid gap-3">
-              {cmsQueue.map((item) => (
-                <div key={item.item} className="border-b border-slate-100 pb-3 last:border-b-0 last:pb-0">
-                  <p className="text-sm font-semibold text-slate-950">{item.item}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {item.type} · {item.status} · {item.owner}
-                  </p>
-                </div>
-              ))}
             </div>
           </div>
         </aside>

@@ -1,7 +1,2 @@
-export const runtime = "nodejs";
-
-import { placeholderGet } from "@/lib/api/placeholder";
-
-export function GET() {
-  return placeholderGet("upload");
-}
+import { unauthorized } from "@/lib/api/responses";
+export function GET() { return unauthorized(); }

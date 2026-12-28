@@ -99,7 +99,7 @@ const emptyPlan = {
   roomRent: "",
   bonus: "",
   networkHospitalNote: "",
-  premiumBands: '[{"ageBand":"31-35","sumInsured":1000000,"premium":14500}]',
+  premiumBands: "[]",
   recommended: false,
   status: "PUBLISHED",
   categoryId: "",
@@ -132,7 +132,7 @@ function parseJson(value: string) {
   try {
     return JSON.parse(value);
   } catch {
-    return [{ note: value }];
+    throw new Error("Invalid JSON");
   }
 }
 
@@ -263,6 +263,15 @@ export function ComparisonAdmin({ mode }: { mode: AdminMode }) {
   }
 
   async function saveRecord() {
+    let bands: unknown = null;
+    if (mode === "plans") {
+      try {
+        bands = parseJson(planForm.premiumBands);
+      } catch {
+        setNotice("Premium bands must be valid JSON. Use [] when no verified premiums are available.");
+        return;
+      }
+    }
     setIsSaving(true);
     setNotice("");
 
@@ -284,7 +293,7 @@ export function ComparisonAdmin({ mode }: { mode: AdminMode }) {
               features: linesToArray(planForm.features),
               benefits: linesToArray(planForm.benefits),
               exclusions: linesToArray(planForm.exclusions),
-              premiumBands: parseJson(planForm.premiumBands)
+              premiumBands: bands
             };
 
     try {

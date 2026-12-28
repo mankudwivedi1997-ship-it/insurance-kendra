@@ -17,7 +17,7 @@ export default function ContactPage() {
         primaryHref="/contact"
         primaryLabel="Submit Inquiry"
       />
-      <SectionShell title="Contact Form" description="Every inquiry will be stored as a lead once the API is connected.">
+      <SectionShell title="Contact Form" description="Request a callback for insurance guidance.">
         <ContactForm />
       </SectionShell>
     </>

@@ -1,9 +1,4 @@
-import { ModulePage } from "@/components/admin/module-page";
-import { adminModules } from "@/content/admin";
+import { RecordManager } from "@/components/admin/record-manager";
 import { adminMetadata } from "@/lib/seo/metadata";
-
-export const metadata = adminMetadata("Admin Testimonials", "Manage testimonial content in the CMS.");
-
-export default function AdminTestimonialsPage() {
-  return <ModulePage {...adminModules.testimonials} />;
-}
+export const metadata = adminMetadata("testimonials", "Manage testimonials.");
+export default function Page() { return <RecordManager kind="testimonials" />; }

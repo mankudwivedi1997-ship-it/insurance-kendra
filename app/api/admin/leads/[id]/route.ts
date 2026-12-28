@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/api/admin";
 import { noContent, notFound, ok, serverError } from "@/lib/api/responses";
 import { prisma } from "@/lib/db/prisma";
-import { leadSchema } from "@/lib/validators/cms";
+import { leadManagementSchema } from "@/lib/validators/cms";
 
 export const runtime = "nodejs";
 
@@ -32,12 +32,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   try {
     const { id } = await context.params;
-    const payload = leadSchema.partial().parse(await request.json());
+    const payload = leadManagementSchema.parse(await request.json());
     const lead = await prisma.lead.update({
       where: { id },
       data: {
         ...payload,
-        email: payload.email === "" ? null : payload.email
+        followUpAt: payload.followUpAt === undefined ? undefined : payload.followUpAt ? new Date(payload.followUpAt) : null
       }
     });
 

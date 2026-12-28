@@ -1,9 +1,10 @@
-import { StandardPage } from "@/components/site/standard-page";
-import { pageContent } from "@/content/site";
+import { ManagedStandardPage } from "@/components/site/managed-standard-page";
 import { publicPageMetadata } from "@/lib/seo/metadata";
+import { managedMetadata } from "@/lib/cms/pages";
+export const dynamic = "force-dynamic";
 
-export const metadata = publicPageMetadata.travel;
+export async function generateMetadata() { return managedMetadata("travel-insurance", publicPageMetadata.travel); }
 
 export default function TravelInsurancePage() {
-  return <StandardPage {...pageContent.travel} />;
+  return <ManagedStandardPage slug="travel-insurance" contentKey="travel" />;
 }

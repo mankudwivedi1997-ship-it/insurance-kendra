@@ -6,6 +6,7 @@ import { created, ok, serverError } from "@/lib/api/responses";
 import { getPagination } from "@/lib/api/query";
 import { prisma } from "@/lib/db/prisma";
 import { leadSchema } from "@/lib/validators/cms";
+import { csvRow } from "@/lib/leads/csv";
 
 export const runtime = "nodejs";
 
@@ -53,9 +54,8 @@ export async function GET(request: NextRequest) {
         "Source",
         "Created At"
       ];
-      const escapeCsv = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
       const rows = leads.map((lead) =>
-        [
+        csvRow([
           lead.name,
           lead.mobile,
           lead.email,
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
           lead.selectedPlanId,
           lead.source,
           lead.createdAt.toISOString()
-        ].map(escapeCsv).join(",")
+        ])
       );
 
       return new NextResponse([headers.join(","), ...rows].join("\n"), {

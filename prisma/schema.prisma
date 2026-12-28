@@ -251,6 +251,9 @@ model Lead {
   selectedPlanId String?
   categoryId  String?
   source      String?
+  status      String   @default("NEW")
+  followUpAt  DateTime?
+  staffNotes  String?  @db.Text
   category    InsuranceCategory? @relation(fields: [categoryId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
